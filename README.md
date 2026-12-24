@@ -95,5 +95,4 @@ Login, Register, Dashboard, Mess menu and calendar (holidays highlighted, meal r
 ## GitHub
 See `docs/GITHUB_WORKFLOW.md` for creating the repo, feature branches per member and pull requests.
 
-## Before you submit
-Add the ER diagram image (`docs/ERD.md` has the Mermaid source), Use Case and DFD diagrams, screenshots in this README, filled-in `docs/TESTING.md`, and commits from all four members.
+
