@@ -1,0 +1,13 @@
+# dependencies and builds
+node_modules/
+dist/
+# secrets: never commit these
+.env
+.env.*
+!.env.example
+# logs / OS / editor
+*.log
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
