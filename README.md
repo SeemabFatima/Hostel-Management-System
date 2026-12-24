@@ -1,98 +1,48 @@
-# Hostel Room & Mess Management System (HRMMS)
+# Hostel Room & Mess Management System
 
-Group 2: Mahnoor Ikhlaq, Maria Ashraf, Seemab Fatima, Sarosh Afzal
+This is our group project (Group 2) for managing a hostel.
 
-A full-stack web app where a **Warden** manages blocks, rooms, allotments, the weekly mess menu, complaints and monthly dues, and **Residents** view their room and menu, rate meals, file complaints and check dues.
+Members: Mahnoor Ikhlaq, Maria Ashraf, Seemab Fatima, Sarosh Afzal
 
-## Stack
-| Layer | Technology |
-| --- | --- |
-| Frontend | React 18 + Vite + React Router |
-| Backend | Node.js + Express (REST API) |
-| Database | Supabase (PostgreSQL) |
-| Auth | JWT + bcrypt, roles `resident` / `warden` |
-| API testing | Postman collection in `postman/` |
-| Third-party API | Nager.Date public holidays (Pakistan, `PK`) |
-| Collaboration | Git + GitHub (CI in `.github/workflows`) |
+There are two types of users. The warden manages rooms, the mess menu, complaints and monthly dues. A resident can see their room and the menu, rate meals, send complaints and check dues.
 
-```
-Browser (React, :5173) --Bearer JWT--> Express API (:5000) --secret key--> Supabase PostgreSQL
-                                          \--> Nager.Date (holidays)
-```
-Tables have Row Level Security on and no public policies, so the browser can only reach data through the Express API.
+## What we used
 
-## Folder layout
-```
-backend/    Express API  (src/routes: auth, hostel, mess, services)
-frontend/   React + Vite app (src/pages, components, context, lib)
-database/   01_users.sql ... 05_permissions.sql, seed.sql
-postman/    HRMMS.postman_collection.json + local environment
-docs/       API.md, ERD.md, TESTING.md, GITHUB_WORKFLOW.md
-```
+- React (with Vite) for the frontend
+- Node.js and Express for the backend
+- Supabase (PostgreSQL) for the database
+- JWT and bcrypt for login
+- Postman for testing the API
+- Nager.Date API for Pakistan's public holidays
 
-## Setup
+## How to run
 
-### 1. Supabase
-1. Open your project at supabase.com. In **SQL Editor** run `database/01_users.sql` to `database/05_permissions.sql` in number order, then `database/seed.sql`.
-2. In **Project Settings > API Keys** (the "Connect to your project" panel) copy:
-   - **Project URL** (`https://<ref>.supabase.co`)
-   - **Publishable key** (`sb_publishable_...`), safe for the browser
-   - **Secret key** (`sb_secret_...`), server only. If you only see the legacy keys, use the `service_role` key as the secret.
-   
-   The panel shows Next.js files (`page.tsx`, `utils/supabase/server.ts`). This project uses Vite and Express instead, so you do not copy those: the equivalents are `frontend/src/lib/supabase.js` and `backend/src/db.js`.
+First set up the database. In the Supabase SQL Editor, run the files in the `database` folder from `01` to `05`, then `seed.sql`.
 
-### 2. Backend
+Then copy `.env.example` to `.env` in both `backend` and `frontend`, and fill in your own Supabase values. The backend also needs a long random `JWT_SECRET`.
+
+From the main folder:
+
 ```bash
-cd backend
 npm install
-cp .env.example .env        # Windows: copy .env.example .env
-```
-Edit `backend/.env`: set `SUPABASE_URL`, `SUPABASE_SECRET_KEY` and a long random `JWT_SECRET`:
-```bash
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
-```
-Create the Warden and demo data (12 residents, rooms, menus, complaints, dues):
-```bash
-npm run seed-demo                                   # demo warden + residents
-# or only a warden of your own:
-npm run create-warden -- "Your Name" you@example.com "StrongPassword123"
-npm run dev                                         # http://localhost:5000
+npm run install:all
+npm run seed-demo
+npm run dev
 ```
 
-### 3. Frontend
-```bash
-cd frontend
-npm install
-cp .env.example .env        # fill VITE_SUPABASE_PUBLISHABLE_KEY
-npm run dev                 # http://localhost:5173
-```
+Open http://localhost:5173 in the browser.
 
-Or from the repo root: `npm install`, `npm run install:all`, `npm run dev` starts both.
+## Demo login
 
-### Demo accounts (after `npm run seed-demo`)
-| Role | Email | Password |
-| --- | --- | --- |
-| Warden | warden@hrmms.test | Warden@12345 |
-| Resident | resident1@hrmms.test ... resident12@hrmms.test | Resident@12345 |
+These work after running `seed-demo`.
 
-Delete or change these before any real deployment.
+- Warden: warden@hrmms.test / Warden@12345
+- Resident: resident1@hrmms.test / Resident@12345
 
-## Postman
-1. Import `postman/HRMMS.postman_collection.json` (and the environment file, then select **HRMMS Local**).
-2. Run folder **1 Health and Auth** first: the two login requests save `residentToken` and `wardenToken` automatically.
-3. Run the remaining folders in order, or use **Run collection**. Each request has tests (expected 200/201/400/401/403/409).
-4. Export your own run results and screenshots for the report.
+## A few notes
 
-## Screens
-Login, Register, Dashboard, Mess menu and calendar (holidays highlighted, meal ratings), My room, Complaints, Dues, Rooms and allotment (warden), Residents (warden), Menu editor (warden), 404 and Unauthorized pages. Lists have search, filters and server-side pagination.
+- Don't upload your `.env` file. The secret key should stay only in the backend.
+- Anyone who registers becomes a resident. To make your own warden, run this inside `backend`: `npm run create-warden -- "Name" email password`
+- A room cannot take more residents than its capacity.
 
-## Security notes
-- `.env` is git-ignored; only `.env.example` is committed. Never put the secret key in `frontend/`.
-- Public registration can only create residents. Wardens come from `npm run create-warden`.
-- Room capacity is enforced inside PostgreSQL (`allot_resident` function with a row lock), plus a unique index allowing one active room per resident.
-- Rate limiting on login and register; Helmet headers; inputs validated on the server.
-
-## GitHub
-See `docs/GITHUB_WORKFLOW.md` for creating the repo, feature branches per member and pull requests.
-
-
+Other details are in the `docs` folder, and the Postman collection is in `postman`.
